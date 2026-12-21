@@ -1,19 +1,21 @@
 {{ define "main" }}
 
-
 <!-- leer csv de ranking -->
 {{ $filas := slice }}
-{{ with try (resources.GetRemote "https://hugoherrador.com/arteixo.csv") }}
+{{ $url := printf "https://hugoherrador.com/arteixo.csv?v=%d" now.UnixNano }}
+{{ with try (resources.GetRemote $url) }}
   {{ with .Value }}
-    {{ $filas = transform.Unmarshal (dict "targetType" "map") . }}
+      {{ $filas = transform.Unmarshal (dict "targetType" "map") . }}
   {{ end }}
 {{ end }}
 
 
 
+
 <!-- leer csv de tiradores y categorías -->
 {{ $tiradores := slice }}
-{{ with try (resources.GetRemote "https://hugoherrador.com/tiradores.csv") }}
+{{ $url = printf "https://hugoherrador.com/tiradores.csv?v=%d" now.UnixNano  }}
+{{ with try (resources.GetRemote $url) }}
   {{ with .Value }}
     {{ $tiradores = transform.Unmarshal (dict "targetType" "map") . }}
   {{ end }}
@@ -26,6 +28,7 @@
   <option value="M13">M13</option>
   <option value="M15">M15</option>
   <option value="M17">M17</option>
+  <option value="M20">M20</option>
   <option value="ABS" selected>ABS</option>
 </select>
 
@@ -50,8 +53,10 @@
           <td>3</td>
         {{ else if eq .Categoría "M17" }}
           <td>4</td>
-        {{ else if eq .Categoría "ABS" }}
+        {{ else if eq .Categoría "M20" }}
           <td>5</td>
+        {{ else if eq .Categoría "ABS" }}
+          <td>6</td>
         {{ end }}
       </tr>
       {{ end }}
@@ -82,7 +87,7 @@
   </thead>
   <tbody>
     {{ range $filas }}
-      {{ if gt (len .Nombre) 0 }}
+      {{ if and .Nombre .Total }}
       <tr>
         <td>{{ .Nombre }}</td>
         <!-- <td>{{ .J1 }}</td> -->
