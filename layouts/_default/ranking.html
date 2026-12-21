@@ -2,13 +2,13 @@
 
 <!-- leer csv de ranking -->
 {{ $filas := slice }}
-{{ $url := printf "https://hugoherrador.com/arteixo.csv?v=%d" now.UnixNano }}
+{{ $url := printf "https://docs.google.com/spreadsheets/d/e/2PACX-1vRPpn6mL7thBw3ZV6i12U9eT7wTcyFNuk8RUuLr9gGlImdD-LptxxHQjYTLbiiSOE6hL3Z7aTYgXt9h/pub?gid=127511569&single=true&output=csv&v=%d" now.UnixNano }}
+
 {{ with try (resources.GetRemote $url) }}
   {{ with .Value }}
       {{ $filas = transform.Unmarshal (dict "targetType" "map") . }}
   {{ end }}
 {{ end }}
-
 
 
 
